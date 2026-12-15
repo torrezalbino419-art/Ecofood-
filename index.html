@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#176b43"><meta name="description" content="Organiza tu despensa y reduce el desperdicio de alimentos."><link rel="manifest" href="manifest.json"><link rel="icon" type="image/svg+xml" href="icons/icon.svg"><link rel="apple-touch-icon" href="icons/icon-192.png">
+<title>EcoFood · Tu despensa inteligente</title>
+<style>
+:root{--green:#176b43;--green2:#238653;--pale:#eaf5e9;--bg:#f4f8f2;--ink:#183b29;--muted:#6d8273;--line:#dce8dc;--white:#fff;--amber:#fff1d7;--red:#fde8e5}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px system-ui,-apple-system,Segoe UI,sans-serif}
+header{background:linear-gradient(135deg,#145b39,#238653);color:white;padding:22px max(18px,calc((100% - 760px)/2)) 20px}
+.brand{display:flex;align-items:center;gap:12px}.logo{background:#fff;color:var(--green);width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font-size:25px}
+h1{font-size:25px;margin:0}header p{margin:3px 0 0;color:#d8f0df;font-size:13px}.wrap{max-width:760px;margin:auto;padding:16px 16px 100px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:20px}.stat{background:#fff;color:var(--green);border-radius:15px;padding:12px}.stat b{font-size:25px;display:block}.stat span{font-size:12px;color:var(--muted)}
+nav{display:flex;gap:7px;overflow:auto;padding:12px 0;position:sticky;top:0;background:var(--bg);z-index:3}
+nav button{white-space:nowrap;border:1px solid var(--line);background:#fff;color:var(--green);border-radius:20px;padding:10px 14px;font-weight:650}
+nav button.active{background:var(--green);color:#fff;border-color:var(--green)}
+h2{font-size:21px;margin:12px 0 5px} .sub{color:var(--muted);font-size:13px;margin:0 0 15px}
+.card{background:#fff;border:1px solid var(--line);border-radius:17px;padding:15px;margin:10px 0;box-shadow:0 3px 12px #173c2910}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px}.foodname{font-weight:750}.meta{font-size:12px;color:var(--muted);margin-top:4px}
+.pill{font-size:11px;border-radius:20px;padding:5px 9px;background:var(--pale);color:var(--green);font-weight:700}.warning{background:var(--amber);color:#865a13}.danger{background:var(--red);color:#a43b30}
+button,.btn{cursor:pointer}button:disabled{opacity:.45;cursor:not-allowed}
+.primary{background:var(--green);color:white;border:0;border-radius:12px;padding:12px 15px;font-weight:700;width:100%;margin-top:8px}
+.secondary{background:white;color:var(--green);border:1px solid var(--green);border-radius:10px;padding:8px 11px;font-weight:650}
+.dangerbtn{background:#fff;color:#a43b30;border:1px solid #efc8c3;border-radius:10px;padding:7px 10px}
+label{display:block;font-size:13px;font-weight:700;margin:12px 0 5px}input,select{width:100%;border:1px solid var(--line);border-radius:11px;padding:12px;background:#fff;font:inherit;color:var(--ink)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.hint{font-size:12px;color:var(--muted);line-height:1.5}.banner{background:var(--pale);border-radius:15px;padding:14px;margin:12px 0}.hidden{display:none!important}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.toolbar>*{flex:1;min-width:130px}.small{font-size:12px}.recipe-match{border-left:4px solid var(--green2)}.actions{display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end;margin-top:12px}.actions button{font-size:12px}.stat small{display:block;font-size:11px;color:var(--muted)}.empty{text-align:center;padding:28px;color:var(--muted)}.empty strong{display:block;color:var(--green);font-size:17px;margin-bottom:5px}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:25px 0}
+@media(max-width:420px){.grid{grid-template-columns:1fr}.stats{gap:6px}.stat{padding:10px}.stat b{font-size:22px}}
+</style></head>
+<body>
+<header><div class="brand"><div class="logo">🌱</div><div><h1>EcoFood</h1><p>Cuida tus alimentos, cuida el planeta.</p></div></div>
+<div class="stats"><div class="stat"><b id="count">0</b><span>Alimentos</span></div><div class="stat"><b id="alerts">0</b><span>Por revisar</span></div><div class="stat"><b id="used">0</b><span>Aprovechados</span></div></div></header>
+<main class="wrap"><div id="installBox" class="banner hidden"><div class="row"><div><b>📲 Instala EcoFood</b><div class="hint">Añade la app a la pantalla de inicio.</div></div><button class="secondary" id="installBtn">Instalar</button></div></div>
+<nav id="nav"><button class="active" data-tab="home">⌂ Inicio</button><button data-tab="foods">▤ Mi despensa</button><button data-tab="add">＋ Agregar</button><button data-tab="alerts">♧ Alertas</button><button data-tab="recipes">♨ Recetas</button><button data-tab="tools">⚙ Datos</button></nav>
+<section id="home"><h2>¡Hola! 👋</h2><p class="sub">Tu despensa organizada, con menos desperdicio.</p>
+<div class="banner"><b>💡 Consejo EcoFood</b><p class="hint">Coloca los alimentos que necesitan consumirse primero en un lugar visible y revisa siempre su estado antes de consumirlos.</p></div>
+<h2>Necesitan atención</h2><div id="homeAlerts"></div><button class="primary" onclick="showTab('add')">＋ Registrar un alimento</button></section>
+<section id="foods" class="hidden"><h2>Mi despensa</h2><p class="sub">Busca y organiza tus productos.</p><input id="search" placeholder="Buscar alimento…" oninput="renderFoods()"><label>Filtrar por categoría</label><select id="filter" onchange="renderFoods()"><option>Todos</option><option>Frutas</option><option>Verduras</option><option>Lácteos</option><option>Carnes</option><option>Bebidas</option><option>Otros</option></select><div id="foodList"></div></section>
+<section id="add" class="hidden"><h2>Registrar alimento</h2><p class="sub">Agrega los productos que tienes en casa.</p><div class="card">
+<label for="name">Nombre del alimento</label><input id="name" placeholder="Ej. Plátanos">
+<div class="grid"><div><label for="category">Categoría</label><select id="category"><option>Frutas</option><option>Verduras</option><option>Lácteos</option><option>Carnes</option><option>Bebidas</option><option>Otros</option></select></div><div><label for="quantity">Cantidad</label><input id="quantity" placeholder="Ej. 5 unidades"></div></div>
+<label for="date">Fecha de vencimiento o revisión</label><input id="date" type="date"><p class="hint">Registra la fecha indicada en el envase o una fecha para revisar el alimento. En productos frescos, comprueba su estado antes de consumirlos.</p>
+<button class="primary" onclick="addFood()">Guardar alimento</button>
+<hr style="border:0;border-top:1px solid var(--line);margin:18px 0">
+<b>📷 Escáner opcional</b><p class="hint">En algunos navegadores Android se puede probar el escaneo de códigos de barras. Si no está disponible, registra el producto manualmente.</p>
+<button class="secondary" onclick="scan()">Abrir escáner</button><p id="scanMsg" class="hint"></p><video id="video" class="hidden" playsinline style="width:100%;border-radius:12px;margin-top:10px"></video><button id="stopScan" class="secondary hidden" onclick="stopScan()">Cerrar cámara</button>
+</div></section>
+<section id="alerts" class="hidden"><h2>Centro de alertas</h2><p class="sub">Productos cuya fecha registrada está próxima o ya pasó.</p><div id="alertList"></div><p class="hint">Las alertas se calculan dentro de esta aplicación. Para recibir notificaciones aunque esté cerrada se necesitaría una versión instalada con permisos de notificación.</p></section>
+<section id="recipes" class="hidden"><h2>Ideas para aprovechar</h2><p class="sub">Recetas sugeridas según lo que tienes registrado en tu despensa.</p><div id="recipeSuggestions"></div>
+<div class="card"><b>🥗 Ensalada fresca</b><p class="hint">Tomate, verduras de hoja y otros vegetales. Lava, revisa, corta y mezcla.</p></div>
+<div class="card"><b>🍲 Sopa de pollo con verduras</b><p class="hint">Pollo y verduras. Cocina completamente el pollo y las verduras antes de servir.</p></div>
+<div class="card"><b>🍌 Batido de fruta</b><p class="hint">Fruta en buen estado y leche o agua. Lava y prepara justo antes de consumir.</p></div>
+<p class="hint">Las recetas son ideas orientativas. No aproveches alimentos con señales de deterioro ni productos cuya seguridad sea dudosa.</p></section>
+<section id="tools" class="hidden"><h2>Mis datos</h2><p class="sub">Haz una copia de seguridad de tu despensa o recupera tus datos.</p><div class="card"><b>📦 Exportar mi despensa</b><p class="hint">Descarga tus alimentos registrados en un archivo de respaldo.</p><button class="primary" onclick="exportData()">Descargar respaldo</button></div><div class="card"><b>♻️ Restaurar respaldo</b><p class="hint">Selecciona un respaldo EcoFood guardado anteriormente.</p><input type="file" id="importFile" accept="application/json"><button class="primary" onclick="importData()">Importar respaldo</button></div><div class="card"><b>🧹 Reiniciar aplicación</b><p class="hint">Elimina los alimentos y el contador de aprovechados de este dispositivo.</p><button class="dangerbtn" onclick="resetData()">Borrar todos mis datos</button></div><p class="hint">Tus datos se guardan en este navegador. Si cambias de dispositivo o borras los datos del navegador, utiliza la copia de seguridad para conservarlos.</p></section>
+<footer>EcoFood · Proyecto Final Integrador · La Paz, Bolivia · 2026 · Versión mejorada</footer></main>
+<script>
+const KEY='ecofood-v2', USED_KEY=KEY+'-used';
+let foods=[];
+try { foods=JSON.parse(localStorage.getItem(KEY)||localStorage.getItem('ecofood-v1')||'[]'); if(!Array.isArray(foods)) foods=[]; } catch(e){ foods=[]; }
+let used=Number(localStorage.getItem(USED_KEY)||localStorage.getItem('ecofood-v1-used')||0);
+let stream=null, editingId=null;
+
+const today=()=>{const d=new Date();return new Date(d.getFullYear(),d.getMonth(),d.getDate())};
+const dateValue=s=>{const [y,m,d]=String(s).split('-').map(Number);return new Date(y,m-1,d)};
+const fmt=s=>dateValue(s).toLocaleDateString('es-BO',{day:'2-digit',month:'short',year:'numeric'});
+const days=s=>Math.round((dateValue(s)-today())/86400000);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function save(){localStorage.setItem(KEY,JSON.stringify(foods));localStorage.setItem(USED_KEY,String(used));render()}
+function render(){
+ document.getElementById('count').textContent=foods.length;
+ document.getElementById('alerts').textContent=foods.filter(f=>days(f.date)<=3).length;
+ document.getElementById('used').textContent=used;
+ renderFoods();renderAlerts();renderRecipes();
+}
+function card(f){
+ const n=days(f.date),status=n<0?'Fecha pasada':n===0?'Revisar hoy':n<=3?'Próximo a revisar':'En despensa';
+ const cls=n<=0?'danger':n<=3?'warning':'';
+ return `<div class="card"><div class="row"><div><div class="foodname">${esc(f.name)}</div><div class="meta">${esc(f.category)} · ${esc(f.quantity)}</div><div class="meta">Fecha registrada: ${fmt(f.date)}</div></div><span class="pill ${cls}">${status}</span></div><div class="actions"><button class="secondary" onclick="editFood(${f.id})">Editar</button><button class="secondary" onclick="markUsed(${f.id})">Aprovechado</button><button class="dangerbtn" onclick="removeFood(${f.id})">Eliminar</button></div></div>`;
+}
+function renderFoods(){
+ const q=(document.getElementById('search')?.value||'').toLowerCase().trim(),cat=document.getElementById('filter')?.value||'Todos';
+ const a=foods.filter(f=>f.name.toLowerCase().includes(q)&&(cat==='Todos'||f.category===cat)).sort((x,y)=>dateValue(x.date)-dateValue(y.date));
+ document.getElementById('foodList').innerHTML=a.length?a.map(card).join(''):'<div class="empty"><strong>No encontramos alimentos</strong>Prueba otra búsqueda o agrega un producto.</div>';
+}
+function renderAlerts(){
+ const a=foods.filter(f=>days(f.date)<=3).sort((x,y)=>dateValue(x.date)-dateValue(y.date));
+ const out=a.length?a.map(card).join(''):'<div class="empty"><strong>¡Todo en orden!</strong>No hay alimentos próximos a su fecha registrada.</div>';
+ document.getElementById('alertList').innerHTML=out;
+ document.getElementById('homeAlerts').innerHTML=a.slice(0,3).map(f=>`<div class="card"><div class="row"><div><b>${esc(f.name)}</b><div class="meta">${fmt(f.date)}</div></div><span class="pill ${days(f.date)<0?'danger':'warning'}">${days(f.date)<0?'Fecha pasada':days(f.date)===0?'Hoy':'En '+days(f.date)+' días'}</span></div></div>`).join('')||'<div class="card hint">No hay productos pendientes por ahora. ¡Buen trabajo!</div>';
+}
+function addFood(){
+ const name=document.getElementById('name').value.trim(),quantity=document.getElementById('quantity').value.trim(),date=document.getElementById('date').value;
+ if(!name||!quantity||!date){alert('Completa el nombre, la cantidad y la fecha.');return}
+ if(editingId!==null){
+  const f=foods.find(x=>x.id===editingId);if(f)Object.assign(f,{name,quantity,date,category:document.getElementById('category').value});
+  editingId=null;
+ }else foods.push({id:Date.now(),name,quantity,date,category:document.getElementById('category').value});
+ clearForm();save();showTab('foods');
+}
+function editFood(id){
+ const f=foods.find(x=>x.id===id);if(!f)return;
+ editingId=id;document.getElementById('name').value=f.name;document.getElementById('quantity').value=f.quantity;document.getElementById('date').value=f.date;document.getElementById('category').value=f.category;
+ document.querySelector('#add h2').textContent='Editar alimento';document.querySelector('#add .primary').textContent='Guardar cambios';showTab('add');
+}
+function clearForm(){document.getElementById('name').value='';document.getElementById('quantity').value='';document.getElementById('date').value='';document.querySelector('#add h2').textContent='Registrar alimento';document.querySelector('#add .primary').textContent='Guardar alimento'}
+function removeFood(id){if(confirm('¿Seguro que deseas eliminar este alimento?')){foods=foods.filter(f=>f.id!==id);save()}}
+function markUsed(id){foods=foods.filter(f=>f.id!==id);used++;save()}
+function showTab(t){
+ document.querySelectorAll('main section').forEach(s=>s.classList.add('hidden'));
+ document.getElementById(t).classList.remove('hidden');
+ document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===t));
+ if(t==='foods')renderFoods();if(t==='alerts')renderAlerts();if(t==='recipes')renderRecipes();stopScan();
+}
+document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
+
+const recipes=[
+ {name:'Ensalada fresca',emoji:'🥗',keys:['tomate','lechuga','zanahoria','pepino','verdura'],items:'Tomate, verduras de hoja y otros vegetales.',steps:'Lava, revisa, corta y mezcla. Aliña al gusto.'},
+ {name:'Sopa de verduras',emoji:'🍲',keys:['zanahoria','papa','cebolla','zapallo','verdura'],items:'Verduras variadas y papa.',steps:'Lava y corta los ingredientes. Cocina en agua hasta que estén bien cocidos.'},
+ {name:'Batido de fruta',emoji:'🍌',keys:['banana','plátano','manzana','frutilla','leche'],items:'Fruta en buen estado y leche o agua.',steps:'Lava y prepara la fruta. Licúa con leche o agua y consume recién preparado.'},
+ {name:'Salteado casero',emoji:'🥘',keys:['zanahoria','cebolla','pimentón','tomate','pollo'],items:'Verduras y, si tienes, pollo.',steps:'Corta los ingredientes y cocina completamente en una sartén.'}
+];
+function renderRecipes(){
+ const names=foods.map(f=>f.name.toLowerCase());
+ const ranked=recipes.map(r=>({...r,matched:r.keys.filter(k=>names.some(n=>n.includes(k)||k.includes(n))).length})).sort((a,b)=>b.matched-a.matched);
+ document.getElementById('recipeSuggestions').innerHTML=ranked.map(r=>`<div class="card ${r.matched?'recipe-match':''}"><div class="row"><b>${r.emoji} ${r.name}</b><span class="pill">${r.matched? r.matched+' coincidencia(s)':'Idea'}</span></div><p class="hint">${r.items}</p><p class="hint">${r.steps}</p></div>`).join('');
+}
+function exportData(){
+ const payload={app:'EcoFood',version:2,exportedAt:new Date().toISOString(),foods,used};
+ const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+ a.href=url;a.download='ecofood-respaldo.json';a.click();URL.revokeObjectURL(url);
+}
+function importData(){
+ const file=document.getElementById('importFile').files[0];if(!file){alert('Primero selecciona un archivo de respaldo.');return}
+ const reader=new FileReader();reader.onload=()=>{try{const data=JSON.parse(reader.result);if(data.app!=='EcoFood'||!Array.isArray(data.foods))throw new Error();foods=data.foods;used=Number(data.used)||0;save();alert('¡Respaldo restaurado correctamente!')}catch(e){alert('El archivo no parece ser un respaldo válido de EcoFood.')}};reader.readAsText(file);
+}
+function resetData(){if(confirm('Esto eliminará todos los alimentos y el contador de aprovechados de este dispositivo. ¿Continuar?')){foods=[];used=0;save();}}
+async function scan(){
+ const msg=document.getElementById('scanMsg'),video=document.getElementById('video');
+ if(!('BarcodeDetector'in window)){msg.textContent='Este navegador no ofrece escaneo integrado. Puedes registrar el alimento manualmente.';return}
+ try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});video.srcObject=stream;video.classList.remove('hidden');document.getElementById('stopScan').classList.remove('hidden');await video.play();let detector=new BarcodeDetector({formats:['ean_13','ean_8','upc_a','upc_e']});msg.textContent='Apunta la cámara al código de barras…';let scanFrame=async()=>{if(!stream)return;try{let codes=await detector.detect(video);if(codes.length){msg.textContent='Código detectado: '+codes[0].rawValue+'. EcoFood no consulta todavía una base de datos de productos; registra el nombre y los datos manualmente.';stopScan();return}}catch(e){}requestAnimationFrame(scanFrame)};scanFrame()}
+ catch(e){msg.textContent='No se pudo abrir la cámara. Revisa los permisos o registra el alimento manualmente.'}
+}
+function stopScan(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}let v=document.getElementById('video');if(v){v.pause();v.srcObject=null;v.classList.add('hidden')}document.getElementById('stopScan')?.classList.add('hidden')}
+render();
+
+// Instalación PWA: el navegador mostrará la opción cuando el sitio cumpla los requisitos.
+let installPrompt=null;
+window.addEventListener('beforeinstallprompt', event=>{
+ event.preventDefault();installPrompt=event;
+ const box=document.getElementById('installBox');if(box)box.classList.remove('hidden');
+});
+document.getElementById('installBtn')?.addEventListener('click',async()=>{
+ if(!installPrompt)return;
+ installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;
+ document.getElementById('installBox')?.classList.add('hidden');
+});
+window.addEventListener('appinstalled',()=>{
+ document.getElementById('installBox')?.classList.add('hidden');
+});
+if('serviceWorker' in navigator && location.protocol!=='file:'){
+ window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+}
+
+</script></body></html>
